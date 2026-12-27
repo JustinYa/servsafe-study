@@ -192,7 +192,7 @@ body{color:#000;background:#fff;font:10pt/1.34 Arial,"Microsoft YaHei",sans-seri
 @media(max-width:480px){dialog:has(.guide){padding:16px}.guideStep{gap:9px;margin:12px 0}.guide h2{font-size:21px}}
 </style><style>
 .questionArea{min-height:calc(100vh - 12px);min-height:calc(100dvh - 12px)}
-article.content{scroll-margin-block-start:12px}
+
 article.content h1:focus:not(:focus-visible){outline:none}
 @media screen and (max-width:920px){
  #root{grid-template-columns:minmax(0,1fr)}
@@ -232,7 +232,7 @@ article.content h1:focus:not(:focus-visible){outline:none}
  .overview .apart{gap:3px 12px;font-size:14px}
  .overview .stats{font-size:12px}
  .overview .track{margin-top:6px;height:4px}
- article.content{padding:10px 13px 14px;scroll-margin-block-start:6px}
+ article.content{padding:10px 13px 14px}
  .qhead .meta{font-size:12px;line-height:1.45}
  .qhead .flag{font-size:11px;padding:1px 5px}
  .content h1{font-size:18px;line-height:1.4;letter-spacing:0}
@@ -668,7 +668,14 @@ function render(top=false){
   const card=document.querySelector('article.content');
   if(card){
    card.querySelector('h1')?.focus({preventScroll:true});
-   card.scrollIntoView({block:'start',behavior:'instant'})
+   const view=window.visualViewport;
+   const height=view?.height||window.innerHeight;
+   const rect=card.getBoundingClientRect();
+   const inset=rect.height>height?6:(height-rect.height)/2;
+   const target=window.scrollY+rect.top-inset-(view?.offsetTop||0);
+   // Tall screens may not have enough content before the card to scroll it down.
+   if(target<0)card.parentElement.style.paddingTop=(-target)+'px';
+   window.scrollTo({top:Math.max(0,target),behavior:'instant'})
   }
  }else if(top)window.scrollTo(0,0)
 }
